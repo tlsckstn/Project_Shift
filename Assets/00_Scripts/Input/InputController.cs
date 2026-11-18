@@ -118,7 +118,9 @@ namespace ProjectShift.Input
             {
                 if (next.WasPressedThisFrame()) stageManager.StartFromTitle();
                 // E opens the stage editor; read straight from the keyboard like P.
-                else if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) stageManager.OpenEditor();
+                else if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame) stageManager.OpenEditor(false);
+                // C opens the code screen: paste a stage code and play it.
+                else if (Keyboard.current != null && Keyboard.current.cKey.wasPressedThisFrame) stageManager.OpenEditor(true);
                 return;
             }
 
@@ -194,7 +196,8 @@ namespace ProjectShift.Input
 
             // Tab moves between the board and the button row; on the row, Left / Right pick and Enter presses.
             // Tab is read from the keyboard, not NextRow: NextRow is also bound to Space, which toggles a bit here.
-            if (keyboard.tabKey.wasPressedThisFrame)
+            // The code screen has only the button row.
+            if (keyboard.tabKey.wasPressedThisFrame && !editorView.IsCodeScreen)
             {
                 sound.PlayWalk();
                 editorView.ToggleFocus();

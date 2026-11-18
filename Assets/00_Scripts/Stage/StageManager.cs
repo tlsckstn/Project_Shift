@@ -52,8 +52,9 @@ namespace ProjectShift.Stage
         private int selectedStage;
         // True while the title screen shows (at launch, after ALL CLEAR, and on Back from the stage select).
         private bool isOnTitle;
-        // True while the stage editor shows (E on the title).
+        // True while the stage editor shows (E on the title), or the code screen (C on the title) when isCodeScreen.
         private bool isEditing;
+        private bool isCodeScreen;
         // Stages 0..unlocked-1 are open; saved in StageProgress.
         private int unlocked;
         // Per stage: fewest shifts it was cleared with (-1 never), and the stars that best earns (0-3). Saved in StageProgress.
@@ -80,7 +81,7 @@ namespace ProjectShift.Stage
         /// <summary>True while the stage select shows; InputController then routes keys to MoveSelection / PlaySelected.</summary>
         public bool IsSelecting => isSelecting;
 
-        /// <summary>True while the title screen shows; InputController then only routes Enter to StartFromTitle and E to OpenEditor.</summary>
+        /// <summary>True while the title screen shows; InputController then only routes Enter to StartFromTitle and E / C to OpenEditor.</summary>
         public bool IsOnTitle => isOnTitle;
 
         /// <summary>True while the stage editor shows; InputController then routes keys to <see cref="Editor"/>.</summary>
@@ -135,19 +136,24 @@ namespace ProjectShift.Stage
             view.PlayWipe(() => ShowSelect(unlocked - 1));
         }
 
-        /// <summary>Leaves the title for the stage editor. The board edited last time is still there.</summary>
-        public void OpenEditor()
+        /// <summary>
+        /// Leaves the title for the stage editor, or with <paramref name="codeScreen"/> for the code screen (paste a code and
+        /// play it). Each still holds its board from last time.
+        /// </summary>
+        public void OpenEditor(bool codeScreen)
         {
             if (!isOnTitle || view.IsTransitioning)
             {
                 return;
             }
 
+            isCodeScreen = codeScreen;
             sound.PlayScreen();
             view.PlayWipe(ShowEditor);
         }
 
-        // The editor's PLAY button: plays the verified board through the normal stage flow, behind the screen wipe.
+        // The editor's PLAY button: plays the verified board through the normal stage flow. No wipe or row transition: the
+        // board is already on screen, and the two effects over it looked like a stutter.
         private void PlayCustom()
         {
             if (!isEditing || view.IsTransitioning)
@@ -156,19 +162,15 @@ namespace ProjectShift.Stage
             }
 
             // The press sound comes from InputController, like every editor button.
-            view.PlayWipe(() =>
-            {
-                customStage = editor.CreatePlayStage();
-                isEditing = false;
-                editor.Hide();
-                view.ShowPlay();
-                view.SetZone(Zone.Ram);
-                StartStage(customStage);
-                view.PlayTransition(null, state);
-            });
+            customStage = editor.CreatePlayStage();
+            isEditing = false;
+            editor.Hide();
+            view.ShowPlay();
+            view.SetZone(Zone.Ram, true);
+            StartStage(customStage);
         }
 
-        // Custom play back to the editor, which still holds the board and its verified result.
+        // Custom play back to the editor (or the code screen), which still holds the board and its verified result.
         private void ReturnToEditor()
         {
             Destroy(customStage);
@@ -182,7 +184,7 @@ namespace ProjectShift.Stage
             isOnTitle = false;
             isEditing = true;
             view.ShowEditor();
-            editor.Show();
+            editor.Show(isCodeScreen);
         }
 
         private void ShowTitle()

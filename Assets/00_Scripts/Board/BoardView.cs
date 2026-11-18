@@ -29,14 +29,14 @@ namespace ProjectShift.Board
         private static readonly string DawnText = "DAWN  " + PixelText.Key("Z") + " UNDO  " + PixelText.Key("R") + " RESTART";
         // Replaces the key panel on a cleared board.
         private static readonly string ClearChoiceText = PixelText.Key("R") + " RETRY   " + PixelText.Key("Enter") + " NEXT   " + PixelText.Key("Esc") + " STAGES";
-        // Same, for a stage played from the editor: no next stage, Esc goes back to the editor.
-        private static readonly string CustomClearChoiceText = PixelText.Key("R") + " RETRY   " + PixelText.Key("Esc") + " EDITOR";
+        // Same, for a stage played from the editor or the code screen: no next stage, Esc goes back there.
+        private static readonly string CustomClearChoiceText = PixelText.Key("R") + " RETRY   " + PixelText.Key("Esc") + " BACK";
         private static readonly string AllClearKeysText = PixelText.Key("Enter") + " TITLE";
         private static readonly string SelectKeysText =
             PixelText.Key("Left") + PixelText.Key("Right") + PixelText.Key("Up") + PixelText.Key("Down") + " SELECT   " + PixelText.Key("Enter") + " PLAY   " + PixelText.Key("P") + " SOUND   " + PixelText.Key("Esc") + " TITLE";
         // Working title; the final name is picked in Story 006 (release cleanup).
         private const string GameTitle = "NIGHT SHIFT <<";
-        private static readonly string TitleKeysText = PixelText.Key("Enter") + " START   " + PixelText.Key("E") + " EDITOR   " + PixelText.Key("P") + " SOUND";
+        private static readonly string TitleKeysText = PixelText.Key("Enter") + " START   " + PixelText.Key("E") + " EDITOR   " + PixelText.Key("C") + " CODE   " + PixelText.Key("P") + " SOUND";
         // Shown instead of KeysText on stages with more than one robot. Shorter words keep it inside the circuit keep-out.
         private static readonly string KeysTextMultiRobot =
             PixelText.Key("Left") + PixelText.Key("Right") + " WALK  " + PixelText.Key("Down") + " DOWN  " + PixelText.Key("Space") + " ROW  " +
@@ -792,11 +792,16 @@ namespace ProjectShift.Board
         /// <summary>
         /// Picks the chapter zone decor behind the board. It shows from the next PlayTransition: at once when no old rows
         /// leave, otherwise once they have left, so a chapter change swaps the decor on the empty board.
+        /// <paramref name="now"/> shows it at once, for a stage that starts without a transition.
         /// </summary>
-        public void SetZone(Zone zone)
+        public void SetZone(Zone zone, bool now = false)
         {
             pendingZone = zone;
             hasPendingZone = true;
+            if (now)
+            {
+                ApplyPendingZone();
+            }
         }
 
         private void ApplyPendingZone()

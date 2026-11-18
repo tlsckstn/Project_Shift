@@ -33,7 +33,8 @@ namespace ProjectShift.Menu
         private const int TextOrder = 23;
         private static readonly float[] RowY = { 22f, 8f, -20f, -34f };
         private static readonly string[] RowNames = { "BGM", "SFX", "RESUME", "STAGES" };
-        private const string EditorRowName = "EDITOR";
+        // A custom stage goes back to the editor or the code screen it was played from.
+        private const string EditorRowName = "BACK";
         private static readonly string KeysText =
             PixelText.Key("Up") + PixelText.Key("Down") + " SELECT  " + PixelText.Key("Left") + PixelText.Key("Right") + " VOLUME  " +
             PixelText.Key("Enter") + " OK  " + PixelText.Key("Esc") + " RESUME";
@@ -75,7 +76,7 @@ namespace ProjectShift.Menu
         /// <summary>
         /// Shows the panel with the cursor on <paramref name="selected"/> and the two volume levels (0-8) as LEDs;
         /// <paramref name="soundOnly"/> shows the shorter SOUND panel with only BGM and SFX;
-        /// <paramref name="toEditor"/> names the last row EDITOR instead of STAGES (a stage played from the editor).
+        /// <paramref name="toEditor"/> names the last row BACK instead of STAGES (a stage played from the editor or the code screen).
         /// </summary>
         public void Show(PauseItem selected, int bgmLevel, int sfxLevel, bool soundOnly, bool toEditor)
         {

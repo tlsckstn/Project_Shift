@@ -28,6 +28,11 @@ namespace ProjectShift.Custom
             PixelText.Key("B") + " BUG  " + PixelText.Key("F") + " FIREWALL  " + PixelText.Key("L") + " LOCK  " + PixelText.Key("N") + " GOAL  " + PixelText.Key("C") + " COVER",
         };
 
+        // The code screen's only key line: no edit keys there.
+        private static readonly string CodeKeysLine =
+            PixelText.Key("Left") + PixelText.Key("Right") + " SELECT  " + PixelText.Key("Enter") + " OK  CTRL+V PASTE  " + PixelText.Key("Esc") + " TITLE";
+        private const string CodeHint = "PASTE A STAGE CODE";
+
         // Cursor ring: 2 art px wide in the 4 px gap around a 32 px cell, so it never covers the cell or the robot.
         private const float CellPixels = 32f;
         private const float RingPixels = 2f;
@@ -51,6 +56,8 @@ namespace ProjectShift.Custom
         private static readonly string[] ButtonNames = { "VERIFY", "COPY CODE", "PASTE CODE", "PLAY" };
         // Left edge of each button label, art px from the screen centre; the Tab cap sits before VERIFY at the board's left edge.
         private static readonly float[] ButtonX = { -116f, -62f, 8f, 92f };
+        // The code screen shows only PASTE CODE and PLAY, centred under the board.
+        private static readonly float[] CodeButtonX = { 0f, 0f, -72f, 24f };
         private static readonly string TabGuide = PixelText.Key("Tab");
         private static readonly string CheckingKeys = PixelText.Key("Esc") + " CANCEL";
         private static readonly string ResultKeys = PixelText.Key("Enter") + " OK";
@@ -72,12 +79,13 @@ namespace ProjectShift.Custom
         private const int PanelOrder = 21;
         private const int TextOrder = 23;
 
-        private readonly StageEditor editor = new StageEditor();
+        private StageEditor editor = new StageEditor();
         private readonly StageCheck check = new StageCheck();
         private Transform root;
         private Transform cursor;
         private Sprite pixelSprite;
         private TextMeshPro[] buttonLabels;
+        private TextMeshPro[] keysLabels;
         private TextMeshPro tabGuide;
         private Transform panelRoot;
         private TextMeshPro panelTitle;
@@ -107,6 +115,14 @@ namespace ProjectShift.Custom
         private int extraHours = DefaultExtraHours;
         // HOURS of the last pasted code, -1 for none; the next solved VERIFY turns it into extraHours once.
         private int pastedHours = -1;
+        // True on the code screen (C on the title): paste and play only. It keeps its own board and verify result in the
+        // other* fields while the editor shows, and the editor keeps its own there while the code screen shows.
+        private bool codeScreen;
+        private StageEditor otherEditor = new StageEditor();
+        private string otherVerifiedCode;
+        private int otherVerifiedPar;
+        private int otherExtraHours = DefaultExtraHours;
+        private int otherPastedHours = -1;
 
         /// <summary>Raised when PLAY is pressed on a verified board; the listener plays <see cref="CreatePlayStage"/>.</summary>
         public event System.Action PlayRequested;
@@ -136,19 +152,44 @@ namespace ProjectShift.Custom
             return true;
         }
 
-        /// <summary>True while the button row has the focus instead of the board.</summary>
+        /// <summary>True while the button row has the focus instead of the board; always on the code screen.</summary>
         public bool ButtonsFocused => buttonsFocused;
 
-        /// <summary>Shows the editor over the board area and draws the current board. Call after BoardView.ShowEditor.</summary>
-        public void Show()
+        /// <summary>True on the code screen: no board edits, no Tab.</summary>
+        public bool IsCodeScreen => codeScreen;
+
+        /// <summary>
+        /// Shows the editor, or with <paramref name="asCodeScreen"/> the code screen, over the board area and draws its board.
+        /// Each keeps its own board. Call after BoardView.ShowEditor.
+        /// </summary>
+        public void Show(bool asCodeScreen)
         {
             if (root == null)
             {
                 Build();
             }
 
+            if (asCodeScreen != codeScreen)
+            {
+                codeScreen = asCodeScreen;
+                (editor, otherEditor) = (otherEditor, editor);
+                (verifiedCode, otherVerifiedCode) = (otherVerifiedCode, verifiedCode);
+                (verifiedPar, otherVerifiedPar) = (otherVerifiedPar, verifiedPar);
+                (extraHours, otherExtraHours) = (otherExtraHours, extraHours);
+                (pastedHours, otherPastedHours) = (otherPastedHours, pastedHours);
+            }
+
             root.gameObject.SetActive(true);
-            buttonsFocused = false;
+            buttonsFocused = codeScreen;
+            if (codeScreen)
+            {
+                selectedButton = (Button)Mathf.Max((int)selectedButton, (int)Button.PasteCode);
+                // Text pasted on another screen is not meant for this one.
+                Clipboard.TakePasted();
+            }
+
+            keysLabels[0].SetText(codeScreen ? CodeKeysLine : KeysLines[0]);
+            keysLabels[1].gameObject.SetActive(!codeScreen);
             Redraw();
         }
 
@@ -173,7 +214,8 @@ namespace ProjectShift.Custom
         /// <summary>Moves the button selection by <paramref name="delta"/>, stopping at the ends.</summary>
         public void MoveButton(int delta)
         {
-            selectedButton = (Button)Mathf.Clamp((int)selectedButton + delta, 0, ButtonNames.Length - 1);
+            int first = codeScreen ? (int)Button.PasteCode : 0;
+            selectedButton = (Button)Mathf.Clamp((int)selectedButton + delta, first, ButtonNames.Length - 1);
             Draw();
         }
 
@@ -233,7 +275,8 @@ namespace ProjectShift.Custom
 
         private void Update()
         {
-            if (pasteWaiting)
+            // The code screen takes Ctrl+V at any time, not only after PASTE CODE.
+            if (pasteWaiting || (codeScreen && root != null && root.gameObject.activeSelf && !panelOpen))
             {
                 PollPaste();
             }
@@ -255,6 +298,12 @@ namespace ProjectShift.Custom
                     {
                         extraHours = Mathf.Max(0, pastedHours - verifiedPar);
                         pastedHours = -1;
+                    }
+
+                    // Enter, Enter: close the result, then play.
+                    if (codeScreen)
+                    {
+                        selectedButton = Button.Play;
                     }
                 }
 
@@ -347,6 +396,11 @@ namespace ProjectShift.Custom
                 verifiedCode = null;
                 pastedHours = data.ShiftLimit;
                 Redraw();
+                // A code carries no par, so check it right away: PLAY is on as soon as the panel is closed.
+                if (canVerify)
+                {
+                    StartCheck();
+                }
             }
             else
             {
@@ -403,7 +457,7 @@ namespace ProjectShift.Custom
             view.Render(state, editor.CursorRow, exits, -1, rowValues, lockTargets, editor.RobotsCoverBits);
             cursor.localPosition = view.CellPosition(editor.CursorRow, editor.CursorCol, editor.RowCount);
             string reason = editor.Reason;
-            view.ShowHint(message ?? reason ?? string.Empty);
+            view.ShowHint(message ?? (codeScreen ? (verifiedCode == null ? CodeHint : string.Empty) : reason) ?? string.Empty);
             canVerify = reason == null;
             canCopy = reason == null && verifiedCode != null
                 && StageCode.Encode(WithShiftLimit(editor.ToCodeData(), StageCode.MaxShiftLimit)) == verifiedCode;
@@ -416,9 +470,11 @@ namespace ProjectShift.Custom
                 bool selected = buttonsFocused && i == (int)selectedButton;
                 buttonLabels[i].color = !isOn ? disabledColor : selected ? cursorColor : buttonColor;
                 buttonLabels[i].SetText(selected ? "> " + ButtonNames[i] : ButtonNames[i]);
-                PixelText.Place(buttonLabels[i], Pixels(ButtonX[i], buttonsY));
+                buttonLabels[i].gameObject.SetActive(!codeScreen || i >= (int)Button.PasteCode);
+                PixelText.Place(buttonLabels[i], Pixels((codeScreen ? CodeButtonX : ButtonX)[i], buttonsY));
             }
 
+            tabGuide.gameObject.SetActive(!codeScreen);
             PixelText.Place(tabGuide, Pixels(TabGuideX, buttonsY));
         }
 
@@ -443,9 +499,11 @@ namespace ProjectShift.Custom
             CreateBar(pixelSprite, new Vector3(-edge, 0f, 0f), RingPixels, CellPixels);
             CreateBar(pixelSprite, new Vector3(edge, 0f, 0f), RingPixels, CellPixels);
 
+            keysLabels = new TextMeshPro[KeysLines.Length];
             for (int i = 0; i < KeysLines.Length; i++)
             {
                 TextMeshPro line = PixelText.CreateLabel("EditorKeys", root, pixelFont, BoardState.Columns * 2f);
+                keysLabels[i] = line;
                 line.spriteAsset = keyCapSprites;
                 line.color = keysColor;
                 line.SetText(KeysLines[i]);
