@@ -28,6 +28,8 @@ namespace ProjectShift.Stage
         // The stage played from the editor, built at runtime and destroyed on the way back; null while an official stage plays.
         // Custom play never touches stageIndex, bestShifts, stars or StageProgress.
         private StageData customStage;
+        // Code of the board being played from the editor: a clear is matched to the slots holding it.
+        private string customCode;
         private BoardState state;
         private BoardHistory history;
         private int selectedRow;
@@ -163,6 +165,7 @@ namespace ProjectShift.Stage
 
             // The press sound comes from InputController, like every editor button.
             customStage = editor.CreatePlayStage();
+            customCode = editor.PlayCode;
             isEditing = false;
             editor.Hide();
             view.ShowPlay();
@@ -534,8 +537,12 @@ namespace ProjectShift.Stage
 
             if (Current.IsCleared(state))
             {
-                // Custom play records nothing: official progress is only the stages[] bests.
-                if (customStage == null)
+                // Custom play leaves official progress alone: it only updates the best of the slots holding this map.
+                if (customStage != null)
+                {
+                    editor.Slots.RecordClear(customCode, customStage.ShiftLimit - state.ShiftsLeft);
+                }
+                else
                 {
                     // A worse clear keeps the best and its stars. Saved now, so quitting on the clear screen keeps the next stage open.
                     int used = stages[stageIndex].ShiftLimit - state.ShiftsLeft;

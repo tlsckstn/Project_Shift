@@ -182,6 +182,19 @@ namespace ProjectShift.Input
                 return;
             }
 
+            // The slot list takes every key: Up / Down pick, Enter loads, S saves, D deletes, Esc closes.
+            if (editorView.IsSlotsOpen)
+            {
+                Keyboard slotKeys = Keyboard.current;
+                if (back.WasPressedThisFrame()) editorView.CloseSlots();
+                else if (up.WasPressedThisFrame()) editorView.MoveSlot(-1);
+                else if (descend.WasPressedThisFrame()) editorView.MoveSlot(1);
+                else if (next.WasPressedThisFrame()) editorView.LoadSlot();
+                else if (slotKeys != null && slotKeys.sKey.wasPressedThisFrame) editorView.SaveSlot();
+                else if (slotKeys != null && slotKeys.dKey.wasPressedThisFrame) editorView.DeleteSlot();
+                return;
+            }
+
             if (back.WasPressedThisFrame())
             {
                 stageManager.Back();

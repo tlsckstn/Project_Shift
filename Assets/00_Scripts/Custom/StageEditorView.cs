@@ -50,17 +50,26 @@ namespace ProjectShift.Custom
             Verify,
             CopyCode,
             PasteCode,
-            Play
+            Play,
+            Slots
         }
 
-        private static readonly string[] ButtonNames = { "VERIFY", "COPY CODE", "PASTE CODE", "PLAY" };
+        private static readonly string[] ButtonNames = { "VERIFY", "COPY CODE", "PASTE CODE", "PLAY", "SLOTS" };
         // Left edge of each button label, art px from the screen centre; the Tab cap sits before VERIFY at the board's left edge.
-        private static readonly float[] ButtonX = { -116f, -62f, 8f, 92f };
-        // The code screen shows only PASTE CODE and PLAY, centred under the board.
-        private static readonly float[] CodeButtonX = { 0f, 0f, -72f, 24f };
+        private static readonly float[] ButtonX = { -116f, -62f, 8f, 92f, 134f };
+        // The code screen shows only PASTE CODE, PLAY and SLOTS, centred under the board.
+        private static readonly float[] CodeButtonX = { 0f, 0f, -84f, 0f, 56f };
         private static readonly string TabGuide = PixelText.Key("Tab");
         private static readonly string CheckingKeys = PixelText.Key("Esc") + " CANCEL";
         private static readonly string ResultKeys = PixelText.Key("Enter") + " OK";
+        private static readonly string SlotKeys1 = PixelText.Key("Up") + PixelText.Key("Down") + " SELECT  " + PixelText.Key("Enter") + " LOAD";
+        private static readonly string SlotKeys2 = PixelText.Key("S") + " SAVE  " + PixelText.Key("D") + " DELETE  " + PixelText.Key("Esc") + " CLOSE";
+        // Slot panel layout, art px from the screen centre: row y per slot, status and key lines, left edge of the row text.
+        private static readonly float[] SlotRowY = { 38f, 24f, 10f, -4f, -18f };
+        private const float SlotRowX = -84f;
+        private const float SlotMarkerX = -100f;
+        private const float SlotPanelWidth = 260f;
+        private const float SlotPanelHeight = 170f;
         // One lit LED running along six; the spinner has no end, unlike a progress bar.
         private static readonly string[] SpinnerFrames = BuildSpinnerFrames();
 
@@ -92,6 +101,15 @@ namespace ProjectShift.Custom
         private TextMeshPro panelSpinner;
         private TextMeshPro panelStates;
         private TextMeshPro panelKeys;
+        private Transform slotRoot;
+        private TextMeshPro[] slotRows;
+        private TextMeshPro slotMarker;
+        private TextMeshPro slotStatus;
+
+        private readonly CustomSlots slots = new CustomSlots();
+        private bool slotsOpen;
+        private int slotSelected;
+        private string slotMessage = string.Empty;
 
         private bool buttonsFocused;
         private Button selectedButton;
@@ -135,6 +153,15 @@ namespace ProjectShift.Custom
 
         /// <summary>True when the verify panel shows a result (not the running check): Enter may close it.</summary>
         public bool HasResult => panelOpen && showingResult;
+
+        /// <summary>True while the slot list covers the screen; it takes every key.</summary>
+        public bool IsSlotsOpen => slotsOpen;
+
+        /// <summary>The saved custom maps (shared by the editor and the code screen).</summary>
+        public CustomSlots Slots => slots;
+
+        /// <summary>The stage code of the verified board with its HOURS; what a slot stores and what a clear is matched against.</summary>
+        public string PlayCode => StageCode.Encode(WithShiftLimit(editor.ToCodeData(), Hours));
 
         /// <summary>
         /// , / . on the board: changes the hours over par by <paramref name="delta"/>, keeping HOURS within par to 99.
@@ -199,6 +226,8 @@ namespace ProjectShift.Custom
             pasteWaiting = false;
             if (root != null)
             {
+                slotsOpen = false;
+                slotRoot.gameObject.SetActive(false);
                 root.gameObject.SetActive(false);
             }
         }
@@ -243,12 +272,100 @@ namespace ProjectShift.Custom
                 Clipboard.RequestPaste();
                 pasteWaiting = true;
             }
+            else if (selectedButton == Button.Slots)
+            {
+                OpenSlots();
+            }
             else
             {
                 return false;
             }
 
             return true;
+        }
+
+        /// <summary>Up / Down in the slot list.</summary>
+        public void MoveSlot(int delta)
+        {
+            slotSelected = Mathf.Clamp(slotSelected + delta, 0, CustomSlots.SlotCount - 1);
+            slotMessage = string.Empty;
+            RefreshSlots();
+        }
+
+        /// <summary>S in the slot list: stores the verified board in the selected slot, over whatever is there.</summary>
+        public void SaveSlot()
+        {
+            if (!canCopy)
+            {
+                slotMessage = codeScreen ? "PASTE A CODE FIRST" : "VERIFY FIRST";
+            }
+            else
+            {
+                slots.Save(slotSelected, PlayCode, verifiedPar);
+                slotMessage = "SAVED";
+            }
+
+            RefreshSlots();
+        }
+
+        /// <summary>Enter in the slot list: opens the selected map on the board and checks it, like a pasted code.</summary>
+        public void LoadSlot()
+        {
+            SlotInfo info = slots.Read(slotSelected);
+            if (info.State == CustomSlotState.Used && StageCode.TryParse(info.Code, out StageCodeData data, out _))
+            {
+                CloseSlots();
+                LoadCode(data);
+                return;
+            }
+
+            slotMessage = info.State == CustomSlotState.Empty ? "EMPTY SLOT" : "CANNOT READ - DELETE IT";
+            RefreshSlots();
+        }
+
+        /// <summary>D in the slot list: empties the selected slot, also one that cannot be read.</summary>
+        public void DeleteSlot()
+        {
+            slots.Delete(slotSelected);
+            slotMessage = "DELETED";
+            RefreshSlots();
+        }
+
+        /// <summary>Closes the slot list.</summary>
+        public void CloseSlots()
+        {
+            slotsOpen = false;
+            slotRoot.gameObject.SetActive(false);
+        }
+
+        private void OpenSlots()
+        {
+            // Text pasted before the list opened is not meant for the board behind it.
+            Clipboard.TakePasted();
+            pasteWaiting = false;
+            slotsOpen = true;
+            slotMessage = string.Empty;
+            slotRoot.gameObject.SetActive(true);
+            RefreshSlots();
+        }
+
+        // Rows are rebuilt on open and on each key, never per frame: they build strings.
+        private void RefreshSlots()
+        {
+            for (int i = 0; i < CustomSlots.SlotCount; i++)
+            {
+                SlotInfo info = slots.Read(i);
+                string text = info.State == CustomSlotState.Empty ? $"{i + 1}  EMPTY"
+                    : info.State == CustomSlotState.Unreadable ? $"{i + 1}  CANNOT READ"
+                    : $"{i + 1}  PAR {info.Par}  BEST {(info.Best >= 0 ? info.Best.ToString() : "-")}";
+                slotRows[i].SetText(text);
+                slotRows[i].color = i == slotSelected ? cursorColor : info.State == CustomSlotState.Empty ? disabledColor : buttonColor;
+                PixelText.Place(slotRows[i], Pixels(SlotRowX, SlotRowY[i]));
+            }
+
+            PixelText.Place(slotMarker, Pixels(SlotMarkerX, SlotRowY[slotSelected]));
+            slotStatus.SetText(slotMessage);
+            PixelText.Place(slotStatus, Pixels(0f, -36f));
         }
 
         /// <summary>
@@ -276,7 +393,7 @@ namespace ProjectShift.Custom
         private void Update()
         {
             // The code screen takes Ctrl+V at any time, not only after PASTE CODE.
-            if (pasteWaiting || (codeScreen && root != null && root.gameObject.activeSelf && !panelOpen))
+            if (!slotsOpen && (pasteWaiting || (codeScreen && root != null && root.gameObject.activeSelf && !panelOpen)))
             {
                 PollPaste();
             }
@@ -392,20 +509,25 @@ namespace ProjectShift.Custom
             pasteWaiting = false;
             if (StageCode.TryParse(text, out StageCodeData data, out string error))
             {
-                editor.Load(data);
-                verifiedCode = null;
-                pastedHours = data.ShiftLimit;
-                Redraw();
-                // A code carries no par, so check it right away: PLAY is on as soon as the panel is closed.
-                if (canVerify)
-                {
-                    StartCheck();
-                }
+                LoadCode(data);
             }
             else
             {
                 message = "BAD CODE";
                 Draw();
+            }
+        }
+
+        // A code (pasted or from a slot) onto the board. It carries no par, so check it right away: PLAY is on as soon as the panel is closed.
+        private void LoadCode(StageCodeData data)
+        {
+            editor.Load(data);
+            verifiedCode = null;
+            pastedHours = data.ShiftLimit;
+            Redraw();
+            if (canVerify)
+            {
+                StartCheck();
             }
         }
 
@@ -466,7 +588,7 @@ namespace ProjectShift.Custom
             cursor.gameObject.SetActive(!buttonsFocused);
             for (int i = 0; i < buttonLabels.Length; i++)
             {
-                bool isOn = i == (int)Button.PasteCode || (i == (int)Button.Verify ? canVerify : canCopy);
+                bool isOn = i == (int)Button.PasteCode || i == (int)Button.Slots || (i == (int)Button.Verify ? canVerify : canCopy);
                 bool selected = buttonsFocused && i == (int)selectedButton;
                 buttonLabels[i].color = !isOn ? disabledColor : selected ? cursorColor : buttonColor;
                 buttonLabels[i].SetText(selected ? "> " + ButtonNames[i] : ButtonNames[i]);
@@ -538,12 +660,45 @@ namespace ProjectShift.Custom
             panelKeys.spriteAsset = keyCapSprites;
             panelKeys.color = buttonColor;
             panelRoot.gameObject.SetActive(false);
+
+            // Slot list: hidden until SLOTS, same look as the verify panel.
+            slotRoot = new GameObject("SlotPanel").transform;
+            slotRoot.SetParent(root, false);
+            CreateRect("Dim", ScreenWidth, ScreenHeight, dimColor, DimOrder, slotRoot);
+            CreateRect("Frame", SlotPanelWidth + 2f, SlotPanelHeight + 2f, disabledColor, PanelOrder, slotRoot);
+            CreateRect("Panel", SlotPanelWidth, SlotPanelHeight, panelColor, PanelOrder + 1, slotRoot);
+            TextMeshPro slotTitle = CreateLabel("SlotTitle", TextAlignmentOptions.Center, 0.5f, slotRoot);
+            slotTitle.fontSize = PixelText.LargeFontSize;
+            slotTitle.color = Color.white;
+            slotTitle.SetText("SLOTS");
+            PixelText.Place(slotTitle, Pixels(0f, 64f));
+            slotRows = new TextMeshPro[CustomSlots.SlotCount];
+            for (int i = 0; i < slotRows.Length; i++)
+            {
+                slotRows[i] = CreateLabel("SlotRow", TextAlignmentOptions.Left, 0f, slotRoot);
+            }
+
+            slotMarker = CreateLabel("SlotMarker", TextAlignmentOptions.Left, 0f, slotRoot);
+            slotMarker.color = cursorColor;
+            slotMarker.SetText(">");
+            slotStatus = CreateLabel("SlotStatus", TextAlignmentOptions.Center, 0.5f, slotRoot);
+            slotStatus.color = cursorColor;
+            string[] keyLines = { SlotKeys1, SlotKeys2 };
+            for (int i = 0; i < keyLines.Length; i++)
+            {
+                TextMeshPro keys = CreateLabel("SlotKeys", TextAlignmentOptions.Center, 0.5f, slotRoot);
+                keys.spriteAsset = keyCapSprites;
+                keys.SetText(keyLines[i]);
+                PixelText.Place(keys, Pixels(0f, -52f - 15f * i));
+            }
+
+            slotRoot.gameObject.SetActive(false);
         }
 
-        // Centred around the panel's origin; the pixel sprite is pivoted in the middle.
-        private void CreateRect(string objectName, float widthPixels, float heightPixels, Color color, int sortingOrder)
+        // Centred around the panel's origin; the pixel sprite is pivoted in the middle. The verify panel unless a parent is given.
+        private void CreateRect(string objectName, float widthPixels, float heightPixels, Color color, int sortingOrder, Transform parent = null)
         {
-            SpriteRenderer rect = BoardView.CreateSprite(objectName, pixelSprite, sortingOrder, panelRoot);
+            SpriteRenderer rect = BoardView.CreateSprite(objectName, pixelSprite, sortingOrder, parent != null ? parent : panelRoot);
             rect.color = color;
             rect.transform.localScale = new Vector3(widthPixels / 4f, heightPixels / 4f, 1f);
         }
