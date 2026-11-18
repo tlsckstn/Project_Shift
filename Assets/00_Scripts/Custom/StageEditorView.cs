@@ -30,7 +30,7 @@ namespace ProjectShift.Custom
 
         // The code screen's only key line: no edit keys there.
         private static readonly string CodeKeysLine =
-            PixelText.Key("Left") + PixelText.Key("Right") + " SELECT  " + PixelText.Key("Enter") + " OK  CTRL+V PASTE  " + PixelText.Key("Esc") + " TITLE";
+            PixelText.Key("Left") + PixelText.Key("Right") + " SELECT  " + PixelText.Key("Enter") + " OK  " + PixelText.Key("Ctrl") + PixelText.Key("V") + " PASTE  " + PixelText.Key("Esc") + " TITLE";
         private const string CodeHint = "PASTE A STAGE CODE";
 
         // Cursor ring: 2 art px wide in the 4 px gap around a 32 px cell, so it never covers the cell or the robot.
