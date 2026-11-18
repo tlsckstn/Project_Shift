@@ -25,7 +25,7 @@ MonoBehaviour:
   - {x: 1, y: 5}
   shiftLimit: 9
   par: 7
-  hint: Firewalls and bugs work the same for all three.
+  hint: Fuses and bugs work the same for all three.
   chapterTitle: 
   lockedRows: 
   firewalls:

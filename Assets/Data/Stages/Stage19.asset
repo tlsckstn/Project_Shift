@@ -22,7 +22,7 @@ MonoBehaviour:
   extraExits: []
   shiftLimit: 7
   par: 5
-  hint: 'Firewalls and bug cells still apply: meet the goal, then reach the exit.'
+  hint: 'Fuses and bug cells still apply: meet the goal, then reach the exit.'
   lockedRows: 
   firewalls:
   - {x: 1, y: 2}

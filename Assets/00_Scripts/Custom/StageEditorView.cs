@@ -25,7 +25,7 @@ namespace ProjectShift.Custom
             PixelText.Key("Left") + PixelText.Key("Right") + PixelText.Key("Up") + PixelText.Key("Down") + " MOVE  " + PixelText.Key("Space") + " BIT  " +
             PixelText.Key("Minus") + PixelText.Key("Equals") + " ROWS  " + PixelText.Key("Comma") + PixelText.Key("Period") + " HOURS  " + PixelText.Key("Esc") + " TITLE",
             PixelText.Key("1") + PixelText.Key("2") + PixelText.Key("3") + " ROBOT  " + PixelText.Key("Shift") + PixelText.Key("1") + PixelText.Key("2") + PixelText.Key("3") + " EXIT  " +
-            PixelText.Key("B") + " BUG  " + PixelText.Key("F") + " FIREWALL  " + PixelText.Key("L") + " LOCK  " + PixelText.Key("N") + " GOAL  " + PixelText.Key("C") + " COVER",
+            PixelText.Key("B") + " BUG  " + PixelText.Key("F") + " FUSE  " + PixelText.Key("L") + " LOCK  " + PixelText.Key("N") + " GOAL  " + PixelText.Key("C") + " COVER",
         };
 
         // The code screen's only key line: no edit keys there.
