@@ -133,6 +133,10 @@ namespace ProjectShift.Custom
         private int extraHours = DefaultExtraHours;
         // HOURS of the last pasted code, -1 for none; the next solved VERIFY turns it into extraHours once.
         private int pastedHours = -1;
+        // Code (at the 99-hour check limit) of the pasted board that pastedHours belongs to.
+        private string pastedCode;
+        // True when the board's last check was cancelled with Esc, so the code screen's PLAY may run it again.
+        private bool checkCancelled;
         // True on the code screen (C on the title): paste and play only. It keeps its own board and verify result in the
         // other* fields while the editor shows, and the editor keeps its own there while the code screen shows.
         private bool codeScreen;
@@ -141,6 +145,8 @@ namespace ProjectShift.Custom
         private int otherVerifiedPar;
         private int otherExtraHours = DefaultExtraHours;
         private int otherPastedHours = -1;
+        private string otherPastedCode;
+        private bool otherCheckCancelled;
 
         /// <summary>Raised when PLAY is pressed on a verified board; the listener plays <see cref="CreatePlayStage"/>.</summary>
         public event System.Action PlayRequested;
@@ -204,6 +210,8 @@ namespace ProjectShift.Custom
                 (verifiedPar, otherVerifiedPar) = (otherVerifiedPar, verifiedPar);
                 (extraHours, otherExtraHours) = (otherExtraHours, extraHours);
                 (pastedHours, otherPastedHours) = (otherPastedHours, pastedHours);
+                (pastedCode, otherPastedCode) = (otherPastedCode, pastedCode);
+                (checkCancelled, otherCheckCancelled) = (otherCheckCancelled, checkCancelled);
             }
 
             root.gameObject.SetActive(true);
@@ -264,6 +272,11 @@ namespace ProjectShift.Custom
             else if (selectedButton == Button.Play && canCopy)
             {
                 PlayRequested?.Invoke();
+            }
+            else if (selectedButton == Button.Play && codeScreen && canVerify && checkCancelled)
+            {
+                // The code screen has no VERIFY: PLAY re-runs a check that was cancelled (not one that failed).
+                StartCheck();
             }
             else if (selectedButton == Button.PasteCode)
             {
@@ -336,6 +349,8 @@ namespace ProjectShift.Custom
         {
             slotsOpen = false;
             slotRoot.gameObject.SetActive(false);
+            // Ctrl+V pressed while the list was up is not meant for the board behind it.
+            Clipboard.TakePasted();
         }
 
         private void OpenSlots()
@@ -380,14 +395,23 @@ namespace ProjectShift.Custom
         /// <summary>Closes the verify panel. While the check still runs this cancels it and no result is kept.</summary>
         public void ClosePanel()
         {
-            if (check.Status == StageCheckStatus.Running)
+            bool cancelled = check.Status == StageCheckStatus.Running;
+            if (cancelled)
             {
                 check.Cancel();
                 EndCheck();
+                checkCancelled = true;
             }
 
             panelOpen = false;
             panelRoot.gameObject.SetActive(false);
+            // Ctrl+V pressed while the panel was up is not meant for the board behind it.
+            Clipboard.TakePasted();
+            if (cancelled)
+            {
+                // The code screen lights PLAY to run the cancelled check again.
+                Draw();
+            }
         }
 
         private void Update()
@@ -411,7 +435,8 @@ namespace ProjectShift.Custom
                 {
                     verifiedCode = checkCode;
                     verifiedPar = check.Par;
-                    if (pastedHours >= 0)
+                    // The pasted HOURS only belongs to the pasted board, not to one edited after it.
+                    if (pastedHours >= 0 && checkCode == pastedCode)
                     {
                         extraHours = Mathf.Max(0, pastedHours - verifiedPar);
                         pastedHours = -1;
@@ -453,6 +478,11 @@ namespace ProjectShift.Custom
 
         private void StartCheck()
         {
+            // A paste still on its way would otherwise load a new board under the open panel; PRESS CTRL+V goes with it.
+            pasteWaiting = false;
+            message = null;
+            checkCancelled = false;
+            EndCheck();
             // Checked with the most hours a code allows: HOURS is set from the par afterwards.
             StageCodeData data = WithShiftLimit(editor.ToCodeData(), StageCode.MaxShiftLimit);
             checkStage = StageData.Create(data, 0, out string error);
@@ -474,7 +504,11 @@ namespace ProjectShift.Custom
         // The stage only fed the solver; free it as soon as the check ends or is cancelled.
         private void EndCheck()
         {
-            Destroy(checkStage);
+            if (checkStage != null)
+            {
+                Destroy(checkStage);
+            }
+
             checkStage = null;
         }
 
@@ -524,6 +558,8 @@ namespace ProjectShift.Custom
             editor.Load(data);
             verifiedCode = null;
             pastedHours = data.ShiftLimit;
+            // From the editor, not the pasted data: a hand-made code may list cells in another order than the editor writes them.
+            pastedCode = StageCode.Encode(WithShiftLimit(editor.ToCodeData(), StageCode.MaxShiftLimit));
             Redraw();
             if (canVerify)
             {
@@ -579,16 +615,20 @@ namespace ProjectShift.Custom
             view.Render(state, editor.CursorRow, exits, -1, rowValues, lockTargets, editor.RobotsCoverBits);
             cursor.localPosition = view.CellPosition(editor.CursorRow, editor.CursorCol, editor.RowCount);
             string reason = editor.Reason;
-            view.ShowHint(message ?? (codeScreen ? (verifiedCode == null ? CodeHint : string.Empty) : reason) ?? string.Empty);
             canVerify = reason == null;
             canCopy = reason == null && verifiedCode != null
                 && StageCode.Encode(WithShiftLimit(editor.ToCodeData(), StageCode.MaxShiftLimit)) == verifiedCode;
+            // The code screen asks for a code until one is loaded (every code has a robot) and again after a failed check;
+            // a code it cannot play shows why.
+            bool askForCode = codeScreen && (editor.RobotCount == 0 || (canVerify && !canCopy && !checkCancelled));
+            view.ShowHint(message ?? (askForCode ? CodeHint : reason) ?? string.Empty);
             // The board's own shift limit is not shown: HOURS exists only once VERIFY has found a par.
             view.ShowMessage(canCopy ? $"HOURS {Hours}  PAR {verifiedPar}" : "HOURS ?");
             cursor.gameObject.SetActive(!buttonsFocused);
             for (int i = 0; i < buttonLabels.Length; i++)
             {
-                bool isOn = i == (int)Button.PasteCode || i == (int)Button.Slots || (i == (int)Button.Verify ? canVerify : canCopy);
+                bool isOn = i == (int)Button.PasteCode || i == (int)Button.Slots
+                    || (i == (int)Button.Verify ? canVerify : canCopy || (codeScreen && i == (int)Button.Play && canVerify && checkCancelled));
                 bool selected = buttonsFocused && i == (int)selectedButton;
                 buttonLabels[i].color = !isOn ? disabledColor : selected ? cursorColor : buttonColor;
                 buttonLabels[i].SetText(selected ? "> " + ButtonNames[i] : ButtonNames[i]);
