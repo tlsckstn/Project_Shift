@@ -28,10 +28,10 @@ namespace ProjectShift.Custom
             PixelText.Key("B") + " BUG  " + PixelText.Key("F") + " FUSE  " + PixelText.Key("L") + " LOCK  " + PixelText.Key("N") + " GOAL  " + PixelText.Key("C") + " COVER",
         };
 
-        // The code screen's only key line: no edit keys there.
+        // The key line for the button row: the code screen's only line, and the editor's while Tab has the buttons.
         private static readonly string CodeKeysLine =
             PixelText.Key("Left") + PixelText.Key("Right") + " SELECT  " + PixelText.Key("Enter") + " OK  " + PixelText.Key("Ctrl") + PixelText.Key("V") + " PASTE  " + PixelText.Key("Esc") + " TITLE";
-        private const string CodeHint = "PASTE A STAGE CODE";
+        private const string CodeHint = "PRESS CTRL+V TO PASTE A STAGE CODE";
 
         // Cursor ring: 2 art px wide in the 4 px gap around a 32 px cell, so it never covers the cell or the robot.
         private const float CellPixels = 32f;
@@ -49,16 +49,17 @@ namespace ProjectShift.Custom
         {
             Verify,
             CopyCode,
-            PasteCode,
             Play,
             Slots
         }
 
-        private static readonly string[] ButtonNames = { "VERIFY", "COPY CODE", "PASTE CODE", "PLAY", "SLOTS" };
-        // Left edge of each button label, art px from the screen centre; the Tab cap sits before VERIFY at the board's left edge.
-        private static readonly float[] ButtonX = { -116f, -62f, 8f, 92f, 134f };
-        // The code screen shows only PASTE CODE, PLAY and SLOTS, centred under the board.
-        private static readonly float[] CodeButtonX = { 0f, 0f, -84f, 0f, 56f };
+        // Pasting is Ctrl+V on the button row, no button: an itch.io iframe blocks reading the clipboard directly.
+        private static readonly string[] ButtonNames = { "VERIFY", "COPY CODE", "PLAY", "SLOTS" };
+        // Left edge of each button label, art px from the screen centre: the Tab cap (16 px) at the board's left edge, then the
+        // labels (33, 52, 24, 28 px) with 33 px between each, so SLOTS ends at the board's right edge.
+        private static readonly float[] ButtonX = { -95f, -29f, 56f, 113f };
+        // The code screen shows only PLAY and SLOTS, centred under the board with the same gap.
+        private static readonly float[] CodeButtonX = { 0f, 0f, -42f, 15f };
         private static readonly string TabGuide = PixelText.Key("Tab");
         private static readonly string CheckingKeys = PixelText.Key("Esc") + " CANCEL";
         private static readonly string ResultKeys = PixelText.Key("Enter") + " OK";
@@ -115,9 +116,8 @@ namespace ProjectShift.Custom
         private Button selectedButton;
         private bool canVerify;
         private bool canCopy;
-        // Line shown instead of the invalid-board reason until the next edit (BAD CODE, PRESS CTRL+V, COPIED).
+        // Line shown instead of the invalid-board reason until the next edit (BAD CODE, COPIED).
         private string message;
-        private bool pasteWaiting;
 
         private bool panelOpen;
         private bool showingResult;
@@ -218,20 +218,17 @@ namespace ProjectShift.Custom
             buttonsFocused = codeScreen;
             if (codeScreen)
             {
-                selectedButton = (Button)Mathf.Max((int)selectedButton, (int)Button.PasteCode);
-                // Text pasted on another screen is not meant for this one.
-                Clipboard.TakePasted();
+                selectedButton = (Button)Mathf.Max((int)selectedButton, (int)Button.Play);
             }
 
-            keysLabels[0].SetText(codeScreen ? CodeKeysLine : KeysLines[0]);
-            keysLabels[1].gameObject.SetActive(!codeScreen);
+            // Text pasted on another screen is not meant for this one.
+            Clipboard.TakePasted();
             Redraw();
         }
 
         /// <summary>Hides the cursor and the key guide. The edited board is kept for the next visit.</summary>
         public void Hide()
         {
-            pasteWaiting = false;
             if (root != null)
             {
                 slotsOpen = false;
@@ -244,14 +241,15 @@ namespace ProjectShift.Custom
         public void ToggleFocus()
         {
             buttonsFocused = !buttonsFocused;
-            pasteWaiting = false;
+            // Ctrl+V only counts on the button row: one pressed while editing the board is dropped.
+            Clipboard.TakePasted();
             Redraw();
         }
 
         /// <summary>Moves the button selection by <paramref name="delta"/>, stopping at the ends.</summary>
         public void MoveButton(int delta)
         {
-            int first = codeScreen ? (int)Button.PasteCode : 0;
+            int first = codeScreen ? (int)Button.Play : 0;
             selectedButton = (Button)Mathf.Clamp((int)selectedButton + delta, first, ButtonNames.Length - 1);
             Draw();
         }
@@ -277,13 +275,6 @@ namespace ProjectShift.Custom
             {
                 // The code screen has no VERIFY: PLAY re-runs a check that was cancelled (not one that failed).
                 StartCheck();
-            }
-            else if (selectedButton == Button.PasteCode)
-            {
-                // Drop text pasted earlier, then read the clipboard; Update takes the answer.
-                Clipboard.TakePasted();
-                Clipboard.RequestPaste();
-                pasteWaiting = true;
             }
             else if (selectedButton == Button.Slots)
             {
@@ -357,7 +348,6 @@ namespace ProjectShift.Custom
         {
             // Text pasted before the list opened is not meant for the board behind it.
             Clipboard.TakePasted();
-            pasteWaiting = false;
             slotsOpen = true;
             slotMessage = string.Empty;
             slotRoot.gameObject.SetActive(true);
@@ -416,8 +406,8 @@ namespace ProjectShift.Custom
 
         private void Update()
         {
-            // The code screen takes Ctrl+V at any time, not only after PASTE CODE.
-            if (!slotsOpen && (pasteWaiting || (codeScreen && root != null && root.gameObject.activeSelf && !panelOpen)))
+            // Ctrl+V pastes while the button row has the focus: always on the code screen, after Tab in the editor.
+            if (buttonsFocused && !slotsOpen && !panelOpen && root != null && root.gameObject.activeSelf)
             {
                 PollPaste();
             }
@@ -478,8 +468,6 @@ namespace ProjectShift.Custom
 
         private void StartCheck()
         {
-            // A paste still on its way would otherwise load a new board under the open panel; PRESS CTRL+V goes with it.
-            pasteWaiting = false;
             message = null;
             checkCancelled = false;
             EndCheck();
@@ -525,22 +513,15 @@ namespace ProjectShift.Custom
             Draw();
         }
 
-        // Waits for the clipboard text after PASTE CODE; PRESS CTRL+V stays up while the browser blocks the read.
+        // Takes text pasted with Ctrl+V: a valid code loads and is checked, anything else shows BAD CODE.
         private void PollPaste()
         {
-            if (Clipboard.TakeReadBlocked())
-            {
-                message = "PRESS CTRL+V";
-                Draw();
-            }
-
             string text = Clipboard.TakePasted();
             if (text == null)
             {
                 return;
             }
 
-            pasteWaiting = false;
             if (StageCode.TryParse(text, out StageCodeData data, out string error))
             {
                 LoadCode(data);
@@ -625,19 +606,32 @@ namespace ProjectShift.Custom
             // The board's own shift limit is not shown: HOURS exists only once VERIFY has found a par.
             view.ShowMessage(canCopy ? $"HOURS {Hours}  PAR {verifiedPar}" : "HOURS ?");
             cursor.gameObject.SetActive(!buttonsFocused);
+            // On the button row the edit keys do nothing, so the editor shows the button row's keys (with Ctrl+V) instead.
+            keysLabels[0].SetText(buttonsFocused ? CodeKeysLine : KeysLines[0]);
+            keysLabels[1].gameObject.SetActive(!buttonsFocused);
             for (int i = 0; i < buttonLabels.Length; i++)
             {
-                bool isOn = i == (int)Button.PasteCode || i == (int)Button.Slots
+                bool isOn = i == (int)Button.Slots
                     || (i == (int)Button.Verify ? canVerify : canCopy || (codeScreen && i == (int)Button.Play && canVerify && checkCancelled));
                 bool selected = buttonsFocused && i == (int)selectedButton;
                 buttonLabels[i].color = !isOn ? disabledColor : selected ? cursorColor : buttonColor;
                 buttonLabels[i].SetText(selected ? "> " + ButtonNames[i] : ButtonNames[i]);
-                buttonLabels[i].gameObject.SetActive(!codeScreen || i >= (int)Button.PasteCode);
+                buttonLabels[i].gameObject.SetActive(!codeScreen || i >= (int)Button.Play);
                 PixelText.Place(buttonLabels[i], Pixels((codeScreen ? CodeButtonX : ButtonX)[i], buttonsY));
             }
 
             tabGuide.gameObject.SetActive(!codeScreen);
-            PixelText.Place(tabGuide, Pixels(TabGuideX, buttonsY));
+            if (!codeScreen)
+            {
+                PixelText.Place(tabGuide, Pixels(TabGuideX, buttonsY));
+                // A line holding only a sprite centres higher than a line of text; sit the cap on the buttons' baseline, as in the key lines.
+                tabGuide.transform.position += new Vector3(0f, BaselineY(buttonLabels[(int)Button.Verify]) - BaselineY(tabGuide), 0f);
+            }
+        }
+
+        private static float BaselineY(TextMeshPro label)
+        {
+            return label.transform.TransformPoint(new Vector3(0f, label.textInfo.characterInfo[0].baseLine, 0f)).y;
         }
 
         private static Vector3 Pixels(float x, float y)
