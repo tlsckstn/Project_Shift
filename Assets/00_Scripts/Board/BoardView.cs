@@ -29,12 +29,14 @@ namespace ProjectShift.Board
         private static readonly string DawnText = "DAWN  " + PixelText.Key("Z") + " UNDO  " + PixelText.Key("R") + " RESTART";
         // Replaces the key panel on a cleared board.
         private static readonly string ClearChoiceText = PixelText.Key("R") + " RETRY   " + PixelText.Key("Enter") + " NEXT   " + PixelText.Key("Esc") + " STAGES";
+        // Same, for a stage played from the editor or the code screen: no next stage, Esc goes back there.
+        private static readonly string CustomClearChoiceText = PixelText.Key("R") + " RETRY   " + PixelText.Key("Esc") + " BACK";
         private static readonly string AllClearKeysText = PixelText.Key("Enter") + " TITLE";
         private static readonly string SelectKeysText =
             PixelText.Key("Left") + PixelText.Key("Right") + PixelText.Key("Up") + PixelText.Key("Down") + " SELECT   " + PixelText.Key("Enter") + " PLAY   " + PixelText.Key("P") + " SOUND   " + PixelText.Key("Esc") + " TITLE";
         // Working title; the final name is picked in Story 006 (release cleanup).
         private const string GameTitle = "NIGHT SHIFT <<";
-        private static readonly string TitleKeysText = PixelText.Key("Enter") + " START   " + PixelText.Key("P") + " SOUND";
+        private static readonly string TitleKeysText = PixelText.Key("Enter") + " START   " + PixelText.Key("E") + " EDITOR   " + PixelText.Key("C") + " CODE   " + PixelText.Key("P") + " SOUND";
         // Shown instead of KeysText on stages with more than one robot. Shorter words keep it inside the circuit keep-out.
         private static readonly string KeysTextMultiRobot =
             PixelText.Key("Left") + PixelText.Key("Right") + " WALK  " + PixelText.Key("Down") + " DOWN  " + PixelText.Key("Space") + " ROW  " +
@@ -143,6 +145,8 @@ namespace ProjectShift.Board
         private bool shownMultiRobot;
         // Set while the key panel shows the clear choice; the next Render brings the key guide back.
         private bool isKeysTextReplaced;
+        // Set while the stage editor shows: Render then keeps the key panel empty.
+        private bool isEditing;
         // One exit per robot, same order as the robots.
         private SpriteRenderer[] exitMarks;
         private Transform[] exitTransforms;
@@ -481,7 +485,8 @@ namespace ProjectShift.Board
                 selectedFrameTransform.localPosition = robotTransforms[state.SelectedRobot].localPosition;
             }
 
-            if (multiRobot != shownMultiRobot || isKeysTextReplaced)
+            // The stage editor draws its own key guide, so its renders leave the key panel empty.
+            if (!isEditing && (multiRobot != shownMultiRobot || isKeysTextReplaced))
             {
                 shownMultiRobot = multiRobot;
                 isKeysTextReplaced = false;
@@ -490,7 +495,8 @@ namespace ProjectShift.Board
 
             for (int i = 0; i < MaxRobots; i++)
             {
-                bool hasExit = i < exits.Length;
+                // The stage editor passes (-1, -1) for a robot whose exit is not placed yet.
+                bool hasExit = i < exits.Length && exits[i].x >= 0;
                 exitMarks[i].enabled = hasExit;
                 if (!hasExit)
                 {
@@ -544,7 +550,7 @@ namespace ProjectShift.Board
         /// next Render. The clear look stays because nothing renders meanwhile. The rating shows as three unlit LEDs, then the
         /// earned ones light one by one (LedLit each time).
         /// </summary>
-        public void ShowClearChoice(int shiftsUsed, int par, int stars)
+        public void ShowClearChoice(int shiftsUsed, int par, int stars, bool customPlay = false)
         {
             string result = par > 0 ? $"SHIFTS {shiftsUsed}  PAR {par}" : $"SHIFTS {shiftsUsed}";
             if (stars > 0)
@@ -560,7 +566,7 @@ namespace ProjectShift.Board
                 ShowMessage(result);
             }
 
-            SetKeysText(ClearChoiceText);
+            SetKeysText(customPlay ? CustomClearChoiceText : ClearChoiceText);
             isKeysTextReplaced = true;
         }
 
@@ -578,6 +584,7 @@ namespace ProjectShift.Board
         /// </summary>
         public void ShowStageSelect(int pageStart, int pageCount, string title, int page, int pageTotal, int chapter, int unlocked, int selected, int[] stars, int[] firstLockTargets)
         {
+            isEditing = false;
             moveEffect.Stop();
             failEffect.Stop();
             clearEffect.Stop();
@@ -589,16 +596,27 @@ namespace ProjectShift.Board
             isKeysTextReplaced = true;
         }
 
+        /// <summary>Leaves the editor look for a stage played from it: the next Render brings back the play key guide.</summary>
+        public void ShowPlay()
+        {
+            isEditing = false;
+            isKeysTextReplaced = true;
+            playRoot.gameObject.SetActive(true);
+            zonePlaying.enabled = true;
+        }
+
         /// <summary>Hides the stage select and shows the stage again. Call before loading the stage to play.</summary>
         public void HideStageSelect()
         {
             stageSelect.Hide();
             playRoot.gameObject.SetActive(true);
+            zonePlaying.enabled = true;
         }
 
         /// <summary>Hides the stage and the stage select and shows the title screen with the Enter START key guide.</summary>
         public void ShowTitle()
         {
+            isEditing = false;
             moveEffect.Stop();
             failEffect.Stop();
             clearEffect.Stop();
@@ -619,6 +637,27 @@ namespace ProjectShift.Board
 
             SetKeysText(TitleKeysText);
             isKeysTextReplaced = true;
+        }
+
+        /// <summary>
+        /// Shows the board area for the stage editor: hides the title and the stage select and clears the key panel
+        /// (StageEditorView draws its own key guide). The editor then draws the board with <see cref="Render"/>.
+        /// </summary>
+        public void ShowEditor()
+        {
+            moveEffect.Stop();
+            failEffect.Stop();
+            clearEffect.Stop();
+            ledTime = -1f;
+            titleRoot.gameObject.SetActive(false);
+            stageSelect.Hide();
+            playRoot.gameObject.SetActive(true);
+            // The editor shares the play root; its background stays plain whatever zone the last stage used.
+            zonePlaying.enabled = false;
+            zoneClear.enabled = false;
+            isEditing = true;
+            isKeysTextReplaced = true;
+            SetKeysText(string.Empty);
         }
 
         /// <summary>
@@ -753,11 +792,16 @@ namespace ProjectShift.Board
         /// <summary>
         /// Picks the chapter zone decor behind the board. It shows from the next PlayTransition: at once when no old rows
         /// leave, otherwise once they have left, so a chapter change swaps the decor on the empty board.
+        /// <paramref name="now"/> shows it at once, for a stage that starts without a transition.
         /// </summary>
-        public void SetZone(Zone zone)
+        public void SetZone(Zone zone, bool now = false)
         {
             pendingZone = zone;
             hasPendingZone = true;
+            if (now)
+            {
+                ApplyPendingZone();
+            }
         }
 
         private void ApplyPendingZone()
@@ -811,7 +855,8 @@ namespace ProjectShift.Board
             return new Vector3(0f, CellPosition(0, 0, shownRowCount).y + rowSpacing, 0f);
         }
 
-        private Vector3 CellPosition(int row, int col, int rowCount)
+        /// <summary>Centre of cell (<paramref name="row"/>, <paramref name="col"/>) in this view's local space, on a board of <paramref name="rowCount"/> rows.</summary>
+        internal Vector3 CellPosition(int row, int col, int rowCount)
         {
             float x = (col - (BoardState.Columns - 1) * 0.5f) * cellSize;
             float y = ((rowCount - 1) * 0.5f - row) * rowSpacing;

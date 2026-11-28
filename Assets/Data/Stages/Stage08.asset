@@ -18,7 +18,7 @@ MonoBehaviour:
   exit: {x: 0, y: 4}
   shiftLimit: 3
   par: 1
-  hint: You can't walk into a firewall, but you can ride in.
+  hint: You can't walk into a fuse, but you can ride in.
   lockedRows: 
   firewalls:
   - {x: 0, y: 3}

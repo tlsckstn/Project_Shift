@@ -1,5 +1,6 @@
 using ProjectShift.Audio;
 using ProjectShift.Board;
+using ProjectShift.Custom;
 using UnityEngine;
 
 namespace ProjectShift.Stage
@@ -13,6 +14,7 @@ namespace ProjectShift.Stage
         [SerializeField] private StageData[] stages;
         [SerializeField] private BoardView view;
         [SerializeField] private SoundPlayer sound;
+        [SerializeField] private StageEditorView editor;
         [Tooltip("Seconds the failed board stays on screen before the stage restarts. Must cover BoardView's shift slide plus its fall drop or bug fade.")]
         [SerializeField] private float failRestartSeconds = 0.6f;
         [Tooltip("Seconds the clear plays before the retry / next choice appears. Must cover BoardView's shift slide plus its clear hold and clock-out.")]
@@ -23,6 +25,11 @@ namespace ProjectShift.Stage
         [SerializeField] private float rewindMaxSeconds = 0.6f;
 
         private int stageIndex;
+        // The stage played from the editor, built at runtime and destroyed on the way back; null while an official stage plays.
+        // Custom play never touches stageIndex, bestShifts, stars or StageProgress.
+        private StageData customStage;
+        // Code of the board being played from the editor: a clear is matched to the slots holding it.
+        private string customCode;
         private BoardState state;
         private BoardHistory history;
         private int selectedRow;
@@ -47,6 +54,9 @@ namespace ProjectShift.Stage
         private int selectedStage;
         // True while the title screen shows (at launch, after ALL CLEAR, and on Back from the stage select).
         private bool isOnTitle;
+        // True while the stage editor shows (E on the title), or the code screen (C on the title) when isCodeScreen.
+        private bool isEditing;
+        private bool isCodeScreen;
         // Stages 0..unlocked-1 are open; saved in StageProgress.
         private int unlocked;
         // Per stage: fewest shifts it was cleared with (-1 never), and the stars that best earns (0-3). Saved in StageProgress.
@@ -59,7 +69,7 @@ namespace ProjectShift.Stage
         private readonly System.Collections.Generic.List<int> pageChapters = new System.Collections.Generic.List<int>();
         private int[] firstLockTargets;
 
-        private bool IsInputBlocked => isOnTitle || isSelecting || isFinished || isAwaitingChoice || pendingTimer >= 0f || rewindTimer >= 0f || view.IsTransitioning;
+        private bool IsInputBlocked => isOnTitle || isSelecting || isEditing || isFinished || isAwaitingChoice || pendingTimer >= 0f || rewindTimer >= 0f || view.IsTransitioning;
 
         /// <summary>
         /// True on a playable puzzle board (also one out of shifts) with no move, fail, rewind, transition or row slide
@@ -73,11 +83,27 @@ namespace ProjectShift.Stage
         /// <summary>True while the stage select shows; InputController then routes keys to MoveSelection / PlaySelected.</summary>
         public bool IsSelecting => isSelecting;
 
-        /// <summary>True while the title screen shows; InputController then only routes Enter to StartFromTitle.</summary>
+        /// <summary>True while the title screen shows; InputController then only routes Enter to StartFromTitle and E / C to OpenEditor.</summary>
         public bool IsOnTitle => isOnTitle;
+
+        /// <summary>True while the stage editor shows; InputController then routes keys to <see cref="Editor"/>.</summary>
+        public bool IsEditing => isEditing;
+
+        /// <summary>True in the editor with no screen wipe running: edit keys apply.</summary>
+        public bool CanEdit => isEditing && !view.IsTransitioning;
+
+        /// <summary>The stage editor screen.</summary>
+        public StageEditorView Editor => editor;
+
+        /// <summary>True while a stage from the editor plays: Esc and the clear screen lead back to the editor, there is no next stage.</summary>
+        public bool IsCustomPlay => customStage != null;
+
+        // The stage being played: the custom one, else the official stage at stageIndex.
+        private StageData Current => customStage != null ? customStage : stages[stageIndex];
 
         private void Awake()
         {
+            editor.PlayRequested += PlayCustom;
             view.TransitionStepped += sound.PlayTransitionStep;
             view.LedLit += sound.PlayLed;
         }
@@ -112,9 +138,63 @@ namespace ProjectShift.Stage
             view.PlayWipe(() => ShowSelect(unlocked - 1));
         }
 
+        /// <summary>
+        /// Leaves the title for the stage editor, or with <paramref name="codeScreen"/> for the code screen (paste a code and
+        /// play it). Each still holds its board from last time.
+        /// </summary>
+        public void OpenEditor(bool codeScreen)
+        {
+            if (!isOnTitle || view.IsTransitioning)
+            {
+                return;
+            }
+
+            isCodeScreen = codeScreen;
+            sound.PlayScreen();
+            view.PlayWipe(ShowEditor);
+        }
+
+        // The editor's PLAY button: plays the verified board through the normal stage flow. No wipe or row transition: the
+        // board is already on screen, and the two effects over it looked like a stutter.
+        private void PlayCustom()
+        {
+            if (!isEditing || view.IsTransitioning)
+            {
+                return;
+            }
+
+            // The press sound comes from InputController, like every editor button.
+            customStage = editor.CreatePlayStage();
+            customCode = editor.PlayCode;
+            isEditing = false;
+            editor.Hide();
+            view.ShowPlay();
+            view.SetZone(Zone.Ram, true);
+            StartStage(customStage);
+        }
+
+        // Custom play back to the editor (or the code screen), which still holds the board and its verified result.
+        private void ReturnToEditor()
+        {
+            Destroy(customStage);
+            customStage = null;
+            isAwaitingChoice = false;
+            ShowEditor();
+        }
+
+        private void ShowEditor()
+        {
+            isOnTitle = false;
+            isEditing = true;
+            view.ShowEditor();
+            editor.Show(isCodeScreen);
+        }
+
         private void ShowTitle()
         {
             isOnTitle = true;
+            isEditing = false;
+            editor.Hide();
             isSelecting = false;
             isFinished = false;
             isAwaitingChoice = false;
@@ -169,9 +249,15 @@ namespace ProjectShift.Stage
             }
 
             sound.PlayScreen();
-            if (isSelecting)
+            if (isSelecting || isEditing)
             {
                 view.PlayWipe(ShowTitle);
+                return;
+            }
+
+            if (customStage != null)
+            {
+                view.PlayWipe(ReturnToEditor);
                 return;
             }
 
@@ -231,10 +317,10 @@ namespace ProjectShift.Stage
 
             if (pendingClear)
             {
-                StageData stage = stages[stageIndex];
+                StageData stage = Current;
                 int used = stage.ShiftLimit - state.ShiftsLeft;
                 isAwaitingChoice = true;
-                view.ShowClearChoice(used, stage.Par, stage.StarsFor(used));
+                view.ShowClearChoice(used, stage.Par, stage.StarsFor(used), customStage != null);
                 return;
             }
 
@@ -360,6 +446,12 @@ namespace ProjectShift.Stage
                 return;
             }
 
+            // A custom map has no next stage: its clear screen offers RETRY and the editor only.
+            if (customStage != null)
+            {
+                return;
+            }
+
             if (isFinished)
             {
                 ShowTitle();
@@ -443,18 +535,26 @@ namespace ProjectShift.Stage
             Render();
             bool arrived = FlashArrivals(before);
 
-            if (stages[stageIndex].IsCleared(state))
+            if (Current.IsCleared(state))
             {
-                // A worse clear keeps the best and its stars. Saved now, so quitting on the clear screen keeps the next stage open.
-                int used = stages[stageIndex].ShiftLimit - state.ShiftsLeft;
-                if (bestShifts[stageIndex] < 0 || used < bestShifts[stageIndex])
+                // Custom play leaves official progress alone: it only updates the best of the slots holding this map.
+                if (customStage != null)
                 {
-                    bestShifts[stageIndex] = used;
-                    stars[stageIndex] = stages[stageIndex].StarsFor(used);
-                    StageProgress.SaveBest(stages[stageIndex].name, used);
+                    editor.Slots.RecordClear(customCode, customStage.ShiftLimit - state.ShiftsLeft);
                 }
+                else
+                {
+                    // A worse clear keeps the best and its stars. Saved now, so quitting on the clear screen keeps the next stage open.
+                    int used = stages[stageIndex].ShiftLimit - state.ShiftsLeft;
+                    if (bestShifts[stageIndex] < 0 || used < bestShifts[stageIndex])
+                    {
+                        bestShifts[stageIndex] = used;
+                        stars[stageIndex] = stages[stageIndex].StarsFor(used);
+                        StageProgress.SaveBest(stages[stageIndex].name, used);
+                    }
 
-                unlocked = StageProgress.UnlockedFrom(bestShifts);
+                    unlocked = StageProgress.UnlockedFrom(bestShifts);
+                }
 
                 pendingTimer = clearSeconds;
                 pendingClear = true;
@@ -498,8 +598,16 @@ namespace ProjectShift.Stage
             }
 
             stageIndex = index;
-            state = stages[index].CreateState();
-            exits = stages[index].GetExits();
+            customStage = null;
+            view.SetZone(ChapterZones.ZoneOf(pageChapters[StagePages.PageOf(pageStarts, index)]));
+            StartStage(stages[index]);
+        }
+
+        // Puts a stage on the board: state, exits, number locks, hint, a fresh history and the first Render.
+        private void StartStage(StageData stage)
+        {
+            state = stage.CreateState();
+            exits = stage.GetExits();
             rowValues = new int[state.RowCount];
             lockTargets = new int[state.RowCount];
             for (int r = 0; r < lockTargets.Length; r++)
@@ -507,14 +615,13 @@ namespace ProjectShift.Stage
                 lockTargets[r] = -1;
             }
 
-            for (int i = 0; i < stages[index].NumberLockCount; i++)
+            for (int i = 0; i < stage.NumberLockCount; i++)
             {
-                Vector2Int numberLock = stages[index].GetNumberLock(i);
+                Vector2Int numberLock = stage.GetNumberLock(i);
                 lockTargets[numberLock.x] = numberLock.y;
             }
 
-            view.SetZone(ChapterZones.ZoneOf(pageChapters[StagePages.PageOf(pageStarts, index)]));
-            view.ShowHint(stages[index].Hint);
+            view.ShowHint(stage.Hint);
             history = new BoardHistory(state);
             selectedRow = 0;
             Render();
@@ -522,7 +629,7 @@ namespace ProjectShift.Stage
 
         private void Render()
         {
-            StageData stage = stages[stageIndex];
+            StageData stage = Current;
             // Shifts still inside par: counts down with every shift, stops at 0 once over par; -1 hides PAR.
             int parLeft = stage.Par > 0 ? Mathf.Max(0, stage.Par - (stage.ShiftLimit - state.ShiftsLeft)) : -1;
             for (int r = 0; r < rowValues.Length; r++)

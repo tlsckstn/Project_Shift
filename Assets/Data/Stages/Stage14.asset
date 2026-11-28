@@ -23,7 +23,7 @@ MonoBehaviour:
   - {x: 1, y: 0}
   shiftLimit: 7
   par: 5
-  hint: Firewalls block every robot's walk, never a ride.
+  hint: Fuses block every robot's walk, never a ride.
   lockedRows: 
   firewalls:
   - {x: 1, y: 1}
