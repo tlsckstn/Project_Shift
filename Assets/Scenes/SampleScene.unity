@@ -131,6 +131,8 @@ GameObject:
   - component: {fileID: 306120833}
   - component: {fileID: 306120836}
   - component: {fileID: 306120835}
+  - component: {fileID: 306120837}
+  - component: {fileID: 306120838}
   m_Layer: 0
   m_Name: Board
   m_TagString: Untagged
@@ -150,29 +152,97 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 02c487c1606ce3c4483ecda093074e71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Board.BoardView
-  cellSprite: {fileID: 7482667652216324306, guid: 8b477fd145c550e4cae6ec9ed85987a3, type: 3}
+  rowHighlightSprite: {fileID: 21300000, guid: c5cfbb04151d10c4abd1be18007c57da, type: 3}
+  platformSprite: {fileID: 21300000, guid: c9afe56de51c31f48ba2325d04aacf58, type: 3}
+  gapSprite: {fileID: 21300000, guid: 0e564560b699e924ca2f43891986ad9e, type: 3}
+  coveredSprite: {fileID: 21300000, guid: b4799246da636864097f2928dd0f8100, type: 3}
+  bugSprite: {fileID: 21300000, guid: 933e84175b4b1d74e8e5ef5595997839, type: 3}
+  firewallSprite: {fileID: 21300000, guid: 9367617310677f14fadf031f98a47545, type: 3}
+  lockFrameSprite: {fileID: 21300000, guid: eb22a4f5fc66cd34f9d2d5884ec1579b, type: 3}
+  robotIdleSprites:
+  - {fileID: 21300000, guid: 4dcfdcb7c6b90d0458cb460d220506c7, type: 3}
+  - {fileID: 21300000, guid: 375260808de6a124ab17eaf1f1e9bb37, type: 3}
+  - {fileID: 21300000, guid: 9e128f4cb6258724cb8b2e679103181e, type: 3}
+  robotExitSprites:
+  - {fileID: 21300000, guid: 5cedf9dc1ea50e8449b62d97550b958e, type: 3}
+  - {fileID: 21300000, guid: 2bb21da8e1b1efa4da1ecc0fddaf5811, type: 3}
+  - {fileID: 21300000, guid: 4abe9ecdd03052e44a7933e10dbc36e4, type: 3}
+  robotFallSprites:
+  - {fileID: 21300000, guid: 572f563561d8e7f46ab32f7f855ec516, type: 3}
+  - {fileID: 21300000, guid: 250c4029a9b871046ae750cc05769214, type: 3}
+  - {fileID: 21300000, guid: b61966b33b6a84142be8c21eee279ca0, type: 3}
+  robotOutlineSprites:
+  - {fileID: 21300000, guid: 1c15ca6a8b2512445aee6b8d7a3f0d3e, type: 3}
+  - {fileID: 21300000, guid: ad2b424419b23a2458b8cad24a1c4391, type: 3}
+  - {fileID: 21300000, guid: f780c7dab6cabb14d8d1599f7660e408, type: 3}
+  exitLockedSprites:
+  - {fileID: 21300000, guid: c35b0917e1f83c44eb85eaad9f52fdcd, type: 3}
+  - {fileID: 21300000, guid: 80f58ee6f936d254ab1ee1e3a37178dc, type: 3}
+  - {fileID: 21300000, guid: 22a9e846b2e40cf4bb2ba710b48a3afb, type: 3}
+  exitOpenSprites:
+  - {fileID: 21300000, guid: c42170d920f4d9645978f0f0d0dd076e, type: 3}
+  - {fileID: 21300000, guid: 71414d2c18f1ade4089e9fb2c0b6d978, type: 3}
+  - {fileID: 21300000, guid: 1e3380bf6042eb84b817ef15d6ccf4d2, type: 3}
+  exitFlashSprites:
+  - {fileID: 21300000, guid: 80da065a3589396479c90d7de41dfd18, type: 3}
+  - {fileID: 21300000, guid: 474e312b63763174b8b53da4e53f3e5c, type: 3}
+  - {fileID: 21300000, guid: 46c3b443575749f4493759cb49f28231, type: 3}
   cellSize: 1
   rowSpacing: 2
-  labelFontSize: 6
-  keysFontSize: 3.5
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
   keysPanelY: -4.3
-  hintFontSize: 4
   hintY: -3.4
   hintColor: {r: 0.9, g: 0.8, b: 0.2, a: 1}
   onColor: {r: 0.3, g: 0.9, b: 0.5, a: 1}
-  offColor: {r: 0.15, g: 0.15, b: 0.2, a: 1}
-  selectedRowColor: {r: 0.9, g: 0.8, b: 0.2, a: 0.35}
   lockedRowColor: {r: 0.55, g: 0.6, b: 0.68, a: 1}
-  firewallColor: {r: 1, g: 0.55, b: 0.1, a: 1}
-  bugColor: {r: 0.9, g: 0.2, b: 0.9, a: 1}
-  robotColors:
-  - {r: 0.3, g: 0.6, b: 1, a: 1}
-  - {r: 1, g: 0.5, b: 0.75, a: 1}
-  - {r: 1, g: 0.85, b: 0.25, a: 1}
-  selectedRobotColor: {r: 1, g: 1, b: 1, a: 1}
-  exitColor: {r: 1, g: 0.4, b: 0.3, a: 1}
   shiftsColor: {r: 1, g: 1, b: 1, a: 1}
   noShiftsColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  move:
+    slideSeconds: 0.1
+    debrisColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+    debrisSeconds: 0.4
+    ghostSeconds: 0.15
+    ghostAlpha: 0.45
+  fail:
+    fallPixels: 54
+    fallSeconds: 0.45
+    bugFadeSeconds: 0.3
+    reappearSeconds: 0.15
+    shakePixels: 3
+    shakeSeconds: 0.2
+  clear:
+    exitFlashSeconds: 0.12
+    sparkSeconds: 0.25
+    sparkPixels: 14
+    flashAlpha: 0.5
+    flashSeconds: 0.12
+    ledStepSeconds: 0.15
+    holdSeconds: 0.2
+    clockOutSeconds: 0.4
+    clockOutRisePixels: 3
+  stageTransition:
+    stepSeconds: 0.035
+    gapSeconds: 0.1
+  wipe:
+    edgeColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+    edgePixels: 2
+    stepSeconds: 0.025
+  circuitPlayingSprite: {fileID: 21300000, guid: 48686319ea554644b87e73dc0ccb9cd4, type: 3}
+  circuitClearSprite: {fileID: 21300000, guid: 6ac92a949738f3746be61cdf92ff2cbc, type: 3}
+  zonePlayingSprites:
+  - {fileID: 21300000, guid: 2a687f142a1e23344ab760f717705b59, type: 3}
+  - {fileID: 21300000, guid: a298d9ded74af804c9c7de582fb34372, type: 3}
+  - {fileID: 21300000, guid: 7bf7a55259bfce34c946f797abd80e5f, type: 3}
+  - {fileID: 21300000, guid: 54644a2de59f998469943e94146561f2, type: 3}
+  zoneClearSprites:
+  - {fileID: 21300000, guid: 0a93f7f8e17e5ad42bd43afe6291c529, type: 3}
+  - {fileID: 21300000, guid: 87e488de89e035249963834eb7fa4314, type: 3}
+  - {fileID: 21300000, guid: 5ac1bf344b9892c428e7f434ad0177a0, type: 3}
+  - {fileID: 21300000, guid: 6b1272517103fc14dabb3ac95afca614, type: 3}
+  playingBackground: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+  clearBackground: {r: 0.09019608, g: 0.12156863, b: 0.18431373, a: 1}
+  stageSelect: {fileID: 306120837}
 --- !u!4 &306120834
 Transform:
   m_ObjectHideFlags: 0
@@ -201,6 +271,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Input.InputController
   stageManager: {fileID: 306120836}
+  sound: {fileID: 1811674127}
+  pauseView: {fileID: 306120838}
+  repeatDelay: 0.3
+  repeatInterval: 0.06
+  selectRepeatInterval: 0.1
 --- !u!114 &306120836
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -228,13 +303,101 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 01fe38444da98f14981aab6d022a4e90, type: 2}
   - {fileID: 11400000, guid: 53ecb90bc9c650f49b6794fbdd52242a, type: 2}
   - {fileID: 11400000, guid: cf68d304ec4113b4c8428518e064b8db, type: 2}
+  - {fileID: 11400000, guid: a9a43691995768840882238978aa55f7, type: 2}
+  - {fileID: 11400000, guid: d50fbd9daad7c194591e1364f1528730, type: 2}
   - {fileID: 11400000, guid: 5eef4e6181561c741b55405a5aa102ee, type: 2}
   - {fileID: 11400000, guid: 7b2ca42fa03033e40932a1940f0445bb, type: 2}
   - {fileID: 11400000, guid: c29ca5c69d3565e4aa6942a12a164af4, type: 2}
   - {fileID: 11400000, guid: 3e53987c701255249b73cf7946eb4c2d, type: 2}
+  - {fileID: 11400000, guid: 96696c8cb05a8d64a88addd92303d755, type: 2}
   - {fileID: 11400000, guid: e55b84edd97ea2c408d6253310a32400, type: 2}
   - {fileID: 11400000, guid: 688a1aafb92c8d441a497a9bd9fc5cc6, type: 2}
+  - {fileID: 11400000, guid: 41f472a7a51ae47439634370c8885467, type: 2}
+  - {fileID: 11400000, guid: 717f162e1e492ab4394f9339625eb084, type: 2}
+  - {fileID: 11400000, guid: 9a72b081e7dc9e048a0a45b5bbdd5462, type: 2}
+  - {fileID: 11400000, guid: 7aaad659428b81b4189cb4029bc07646, type: 2}
+  - {fileID: 11400000, guid: 8880362ffbe852745b2b923bef9711f3, type: 2}
+  - {fileID: 11400000, guid: f035708670fee6848acae82a0535695e, type: 2}
+  - {fileID: 11400000, guid: e5ecfa5149377544a9d8eacaf5c1d263, type: 2}
+  - {fileID: 11400000, guid: 6a927eae28ad32d4f909b1f65b179e11, type: 2}
+  - {fileID: 11400000, guid: e9b2656e0db5f8041adb36d502ec5407, type: 2}
   view: {fileID: 306120833}
+  sound: {fileID: 1811674127}
+  editor: {fileID: 1288300217}
+  failRestartSeconds: 0.6
+  clearSeconds: 0.8
+  rewindStepSeconds: 0.05
+  rewindMaxSeconds: 0.6
+--- !u!114 &306120837
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306120832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369c1d25a15c647408588575e1b872b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Board.StageSelectView
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  robotIdleSprites:
+  - {fileID: 21300000, guid: 4dcfdcb7c6b90d0458cb460d220506c7, type: 3}
+  - {fileID: 21300000, guid: 375260808de6a124ab17eaf1f1e9bb37, type: 3}
+  - {fileID: 21300000, guid: 9e128f4cb6258724cb8b2e679103181e, type: 3}
+  zoneSprites:
+  - {fileID: 21300000, guid: d09f9adc71f83ef4d9896733fa518616, type: 3}
+  - {fileID: 21300000, guid: 28026420d4f9c2b4495dec4d0dd9b852, type: 3}
+  - {fileID: 21300000, guid: a84dad0c95afb1b4a9da55475d534b7c, type: 3}
+  - {fileID: 21300000, guid: 5171b4733411fcb48b32b3f8485520c6, type: 3}
+  chipSprites:
+  - {fileID: 21300000, guid: 460a7d92901420046b69f5707bebd544, type: 3}
+  - {fileID: 21300000, guid: 0bfd25607a8c3414fb047e3ffe846613, type: 3}
+  - {fileID: 21300000, guid: 8aa87e8d885c8bc41bc948e41d549cba, type: 3}
+  junctionSprites:
+  - {fileID: 21300000, guid: b3f7a694019b94a4fbb07b71778ab7fc, type: 3}
+  - {fileID: 21300000, guid: 56ce1b45877de7440b217fca79c0ed3d, type: 3}
+  - {fileID: 21300000, guid: eaa0ebc460270364899aa89295d14e95, type: 3}
+  blockSprites:
+  - {fileID: 21300000, guid: 5db81a0dcabddcb489fe4ce815c0a6e7, type: 3}
+  - {fileID: 21300000, guid: 50efe51ca5557fe42820248356ed9682, type: 3}
+  - {fileID: 21300000, guid: dca7ea07dd667e44792eae4e040f7e45, type: 3}
+  bitOn: {fileID: 21300000, guid: f18d0bb325d19dc41a264830c198900d, type: 3}
+  bitOff: {fileID: 21300000, guid: 641e4819df26e754f8b91e4b43c7c781, type: 3}
+  bitLocked: {fileID: 21300000, guid: 0f470a50e89df074ca183ed2968096ec, type: 3}
+  minimapSprites:
+  - {fileID: 21300000, guid: a9f104865d03fa643afe0a5bed4917b3, type: 3}
+  - {fileID: 21300000, guid: d1b025f3f209ef44c84e2e88df112a7c, type: 3}
+  - {fileID: 21300000, guid: bcac6f208a2765749ba6e42dbf986711, type: 3}
+  - {fileID: 21300000, guid: 24bb51dbec9ee0844a54208fab7e5b4e, type: 3}
+  pixelSprite: {fileID: 21300000, guid: e5a14745dde7e554f8dbdb1afe388780, type: 3}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
+  sublineColor: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+  starColor: {r: 0.9, g: 0.8, b: 0.2, a: 1}
+  numberOnSlotColor: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+  litTraceColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+--- !u!114 &306120838
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 306120832}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86f1381993959404daade71573525f63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Menu.PauseMenuView
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  pixelSprite: {fileID: 21300000, guid: e5a14745dde7e554f8dbdb1afe388780, type: 3}
+  dimColor: {r: 0, g: 0, b: 0, a: 0.6}
+  panelColor: {r: 0.13725491, g: 0.16470589, b: 0.21960784, a: 1}
+  frameColor: {r: 0.36078432, g: 0.4, b: 0.47058824, a: 1}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
+  itemColor: {r: 0.6509804, g: 0.68235296, b: 0.7411765, a: 1}
+  selectedColor: {r: 0.9019608, g: 0.8, b: 0.2, a: 1}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -247,6 +410,7 @@ GameObject:
   - component: {fileID: 519420031}
   - component: {fileID: 519420029}
   - component: {fileID: 519420030}
+  - component: {fileID: 519420033}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -316,7 +480,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_BackGroundColor: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 0}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -372,6 +536,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &519420033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 519420028}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bb8633fe54b406c44bc8fa5bf192325b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Board.PixelScaleCamera
 --- !u!1 &619394800
 GameObject:
   m_ObjectHideFlags: 0
@@ -456,6 +632,561 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1288300216
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1288300218}
+  - component: {fileID: 1288300217}
+  m_Layer: 0
+  m_Name: StageEditor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1288300217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1288300216}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4c85c3dc2fc8e54c99b0248bc04f506, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Custom.StageEditorView
+  view: {fileID: 306120833}
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  cursorColor: {r: 0.9019608, g: 0.8, b: 0.2, a: 1}
+  keysColor: {r: 1, g: 1, b: 1, a: 1}
+  keysLineY:
+  - -3.95
+  - -4.45
+--- !u!4 &1288300218
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1288300216}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1804223269
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1804223273}
+  - component: {fileID: 1804223272}
+  - component: {fileID: 1804223271}
+  - component: {fileID: 1804223270}
+  - component: {fileID: 1804223274}
+  - component: {fileID: 1804223275}
+  m_Layer: 0
+  m_Name: TestBoard
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!114 &1804223270
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd7d6243d765c5d4793ef537cc9b6cf6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Input.InputController
+  stageManager: {fileID: 1804223271}
+  sound: {fileID: 1811674127}
+  pauseView: {fileID: 1804223275}
+  repeatDelay: 0.3
+  repeatInterval: 0.06
+  selectRepeatInterval: 0.1
+--- !u!114 &1804223271
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f975b958599dea40b847f1149deb07f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Stage.StageManager
+  stages:
+  - {fileID: 11400000, guid: 9a72b081e7dc9e048a0a45b5bbdd5462, type: 2}
+  - {fileID: 11400000, guid: 7aaad659428b81b4189cb4029bc07646, type: 2}
+  view: {fileID: 1804223272}
+  sound: {fileID: 1811674127}
+  editor: {fileID: 0}
+  failRestartSeconds: 0.6
+  clearSeconds: 0.8
+  rewindStepSeconds: 0.05
+  rewindMaxSeconds: 0.6
+--- !u!114 &1804223272
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 02c487c1606ce3c4483ecda093074e71, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Board.BoardView
+  rowHighlightSprite: {fileID: 21300000, guid: c5cfbb04151d10c4abd1be18007c57da, type: 3}
+  platformSprite: {fileID: 21300000, guid: c9afe56de51c31f48ba2325d04aacf58, type: 3}
+  gapSprite: {fileID: 21300000, guid: 0e564560b699e924ca2f43891986ad9e, type: 3}
+  coveredSprite: {fileID: 21300000, guid: b4799246da636864097f2928dd0f8100, type: 3}
+  bugSprite: {fileID: 21300000, guid: 933e84175b4b1d74e8e5ef5595997839, type: 3}
+  firewallSprite: {fileID: 21300000, guid: 9367617310677f14fadf031f98a47545, type: 3}
+  lockFrameSprite: {fileID: 21300000, guid: eb22a4f5fc66cd34f9d2d5884ec1579b, type: 3}
+  robotIdleSprites:
+  - {fileID: 21300000, guid: 4dcfdcb7c6b90d0458cb460d220506c7, type: 3}
+  - {fileID: 21300000, guid: 375260808de6a124ab17eaf1f1e9bb37, type: 3}
+  - {fileID: 21300000, guid: 9e128f4cb6258724cb8b2e679103181e, type: 3}
+  robotExitSprites:
+  - {fileID: 21300000, guid: 5cedf9dc1ea50e8449b62d97550b958e, type: 3}
+  - {fileID: 21300000, guid: 2bb21da8e1b1efa4da1ecc0fddaf5811, type: 3}
+  - {fileID: 21300000, guid: 4abe9ecdd03052e44a7933e10dbc36e4, type: 3}
+  robotFallSprites:
+  - {fileID: 21300000, guid: 572f563561d8e7f46ab32f7f855ec516, type: 3}
+  - {fileID: 21300000, guid: 250c4029a9b871046ae750cc05769214, type: 3}
+  - {fileID: 21300000, guid: b61966b33b6a84142be8c21eee279ca0, type: 3}
+  robotOutlineSprites:
+  - {fileID: 21300000, guid: 1c15ca6a8b2512445aee6b8d7a3f0d3e, type: 3}
+  - {fileID: 21300000, guid: ad2b424419b23a2458b8cad24a1c4391, type: 3}
+  - {fileID: 21300000, guid: f780c7dab6cabb14d8d1599f7660e408, type: 3}
+  exitLockedSprites:
+  - {fileID: 21300000, guid: c35b0917e1f83c44eb85eaad9f52fdcd, type: 3}
+  - {fileID: 21300000, guid: 80f58ee6f936d254ab1ee1e3a37178dc, type: 3}
+  - {fileID: 21300000, guid: 22a9e846b2e40cf4bb2ba710b48a3afb, type: 3}
+  exitOpenSprites:
+  - {fileID: 21300000, guid: c42170d920f4d9645978f0f0d0dd076e, type: 3}
+  - {fileID: 21300000, guid: 71414d2c18f1ade4089e9fb2c0b6d978, type: 3}
+  - {fileID: 21300000, guid: 1e3380bf6042eb84b817ef15d6ccf4d2, type: 3}
+  exitFlashSprites:
+  - {fileID: 21300000, guid: 80da065a3589396479c90d7de41dfd18, type: 3}
+  - {fileID: 21300000, guid: 474e312b63763174b8b53da4e53f3e5c, type: 3}
+  - {fileID: 21300000, guid: 46c3b443575749f4493759cb49f28231, type: 3}
+  cellSize: 1
+  rowSpacing: 2
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  keysPanelY: -4.3
+  hintY: -3.4
+  hintColor: {r: 0.9, g: 0.8, b: 0.2, a: 1}
+  onColor: {r: 0.3, g: 0.9, b: 0.5, a: 1}
+  lockedRowColor: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+  shiftsColor: {r: 1, g: 1, b: 1, a: 1}
+  noShiftsColor: {r: 1, g: 0.3, b: 0.3, a: 1}
+  move:
+    slideSeconds: 0.1
+    debrisColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+    debrisSeconds: 0.4
+    ghostSeconds: 0.15
+    ghostAlpha: 0.45
+  fail:
+    fallPixels: 54
+    fallSeconds: 0.45
+    bugFadeSeconds: 0.3
+    reappearSeconds: 0.15
+    shakePixels: 3
+    shakeSeconds: 0.2
+  clear:
+    exitFlashSeconds: 0.12
+    sparkSeconds: 0.25
+    sparkPixels: 14
+    flashAlpha: 0.5
+    flashSeconds: 0.12
+    ledStepSeconds: 0.15
+    holdSeconds: 0.2
+    clockOutSeconds: 0.4
+    clockOutRisePixels: 3
+  stageTransition:
+    stepSeconds: 0.035
+    gapSeconds: 0.1
+  wipe:
+    edgeColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+    edgePixels: 2
+    stepSeconds: 0.025
+  circuitPlayingSprite: {fileID: 21300000, guid: 48686319ea554644b87e73dc0ccb9cd4, type: 3}
+  circuitClearSprite: {fileID: 21300000, guid: 6ac92a949738f3746be61cdf92ff2cbc, type: 3}
+  zonePlayingSprites:
+  - {fileID: 21300000, guid: 2a687f142a1e23344ab760f717705b59, type: 3}
+  - {fileID: 21300000, guid: a298d9ded74af804c9c7de582fb34372, type: 3}
+  - {fileID: 21300000, guid: 7bf7a55259bfce34c946f797abd80e5f, type: 3}
+  - {fileID: 21300000, guid: 54644a2de59f998469943e94146561f2, type: 3}
+  zoneClearSprites:
+  - {fileID: 21300000, guid: 0a93f7f8e17e5ad42bd43afe6291c529, type: 3}
+  - {fileID: 21300000, guid: 87e488de89e035249963834eb7fa4314, type: 3}
+  - {fileID: 21300000, guid: 5ac1bf344b9892c428e7f434ad0177a0, type: 3}
+  - {fileID: 21300000, guid: 6b1272517103fc14dabb3ac95afca614, type: 3}
+  playingBackground: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+  clearBackground: {r: 0.09019608, g: 0.12156863, b: 0.18431373, a: 1}
+  stageSelect: {fileID: 1804223274}
+--- !u!4 &1804223273
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1804223274
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 369c1d25a15c647408588575e1b872b2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Board.StageSelectView
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  robotIdleSprites:
+  - {fileID: 21300000, guid: 4dcfdcb7c6b90d0458cb460d220506c7, type: 3}
+  - {fileID: 21300000, guid: 375260808de6a124ab17eaf1f1e9bb37, type: 3}
+  - {fileID: 21300000, guid: 9e128f4cb6258724cb8b2e679103181e, type: 3}
+  zoneSprites:
+  - {fileID: 21300000, guid: d09f9adc71f83ef4d9896733fa518616, type: 3}
+  - {fileID: 21300000, guid: 28026420d4f9c2b4495dec4d0dd9b852, type: 3}
+  - {fileID: 21300000, guid: a84dad0c95afb1b4a9da55475d534b7c, type: 3}
+  - {fileID: 21300000, guid: 5171b4733411fcb48b32b3f8485520c6, type: 3}
+  chipSprites:
+  - {fileID: 21300000, guid: 460a7d92901420046b69f5707bebd544, type: 3}
+  - {fileID: 21300000, guid: 0bfd25607a8c3414fb047e3ffe846613, type: 3}
+  - {fileID: 21300000, guid: 8aa87e8d885c8bc41bc948e41d549cba, type: 3}
+  junctionSprites:
+  - {fileID: 21300000, guid: b3f7a694019b94a4fbb07b71778ab7fc, type: 3}
+  - {fileID: 21300000, guid: 56ce1b45877de7440b217fca79c0ed3d, type: 3}
+  - {fileID: 21300000, guid: eaa0ebc460270364899aa89295d14e95, type: 3}
+  blockSprites:
+  - {fileID: 21300000, guid: 5db81a0dcabddcb489fe4ce815c0a6e7, type: 3}
+  - {fileID: 21300000, guid: 50efe51ca5557fe42820248356ed9682, type: 3}
+  - {fileID: 21300000, guid: dca7ea07dd667e44792eae4e040f7e45, type: 3}
+  bitOn: {fileID: 21300000, guid: f18d0bb325d19dc41a264830c198900d, type: 3}
+  bitOff: {fileID: 21300000, guid: 641e4819df26e754f8b91e4b43c7c781, type: 3}
+  bitLocked: {fileID: 21300000, guid: 0f470a50e89df074ca183ed2968096ec, type: 3}
+  minimapSprites:
+  - {fileID: 21300000, guid: a9f104865d03fa643afe0a5bed4917b3, type: 3}
+  - {fileID: 21300000, guid: d1b025f3f209ef44c84e2e88df112a7c, type: 3}
+  - {fileID: 21300000, guid: bcac6f208a2765749ba6e42dbf986711, type: 3}
+  - {fileID: 21300000, guid: 24bb51dbec9ee0844a54208fab7e5b4e, type: 3}
+  pixelSprite: {fileID: 21300000, guid: e5a14745dde7e554f8dbdb1afe388780, type: 3}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
+  sublineColor: {r: 0.55, g: 0.6, b: 0.68, a: 1}
+  starColor: {r: 0.9, g: 0.8, b: 0.2, a: 1}
+  numberOnSlotColor: {r: 0.078431375, g: 0.101960786, b: 0.14901961, a: 1}
+  litTraceColor: {r: 0.3019608, g: 0.9019608, b: 0.5019608, a: 1}
+--- !u!114 &1804223275
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1804223269}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86f1381993959404daade71573525f63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Menu.PauseMenuView
+  pixelFont: {fileID: 11400000, guid: bd9bab4ffa731644d93387a7d8da1581, type: 2}
+  keyCapSprites: {fileID: 11400000, guid: 9095e56cd85132d4eb778984a6d501ff, type: 2}
+  pixelSprite: {fileID: 21300000, guid: e5a14745dde7e554f8dbdb1afe388780, type: 3}
+  dimColor: {r: 0, g: 0, b: 0, a: 0.6}
+  panelColor: {r: 0.13725491, g: 0.16470589, b: 0.21960784, a: 1}
+  frameColor: {r: 0.36078432, g: 0.4, b: 0.47058824, a: 1}
+  titleColor: {r: 1, g: 1, b: 1, a: 1}
+  itemColor: {r: 0.6509804, g: 0.68235296, b: 0.7411765, a: 1}
+  selectedColor: {r: 0.9019608, g: 0.8, b: 0.2, a: 1}
+--- !u!1 &1811674124
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1811674128}
+  - component: {fileID: 1811674127}
+  - component: {fileID: 1811674126}
+  - component: {fileID: 1811674125}
+  m_Layer: 0
+  m_Name: Sound
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!82 &1811674125
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811674124}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: db233045d09439647a523f7aae1e2cbc, type: 3}
+  m_PlayOnAwake: 1
+  m_Volume: 0.35
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!82 &1811674126
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811674124}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 0.8
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &1811674127
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811674124}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1141722e989d834fa0637ce1e6f02f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ProjectShift.Audio.SoundPlayer
+  effectsSource: {fileID: 1811674126}
+  musicSource: {fileID: 1811674125}
+  walkClip: {fileID: 8300000, guid: 4f4ebfc37190da343a786fc7d5985907, type: 3}
+  shiftClip: {fileID: 8300000, guid: 76d077a7f19d5694392f2ddc6e1ec7ef, type: 3}
+  failClip: {fileID: 8300000, guid: 847ea95d937bcbe4fb7b10b7ebf6341f, type: 3}
+  bugClip: {fileID: 8300000, guid: 1fa78de3a3e42df49b83152fca32f193, type: 3}
+  exitClip: {fileID: 8300000, guid: 3605472bae087f24eba5f7b639eb8b1a, type: 3}
+  clearClip: {fileID: 8300000, guid: e06937c9065763640b00f8f74c924162, type: 3}
+  rewindClip: {fileID: 8300000, guid: c0495ae0de8607a42853a1a719210b80, type: 3}
+  undoClip: {fileID: 8300000, guid: bda5a7e440c400b42a53acb16a749fc3, type: 3}
+  transitionOutClip: {fileID: 8300000, guid: fc831ac9740a9904ebf48e5647978a06, type: 3}
+  transitionInClip: {fileID: 8300000, guid: ed0182954018df04883df4aafde43ffd, type: 3}
+  ledClip: {fileID: 8300000, guid: afe680cfc8cfec2489fad630a9c47525, type: 3}
+  screenClip: {fileID: 8300000, guid: 68c25ecb753ac9342a82df77b175b370, type: 3}
+--- !u!4 &1811674128
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1811674124}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -463,3 +1194,6 @@ SceneRoots:
   - {fileID: 519420032}
   - {fileID: 619394802}
   - {fileID: 306120834}
+  - {fileID: 1804223273}
+  - {fileID: 1811674128}
+  - {fileID: 1288300218}

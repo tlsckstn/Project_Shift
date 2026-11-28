@@ -1,4 +1,8 @@
-# Project_Shift
+# NIGHT SHIFT <<
+
+## Audio
+
+All sound effects and the music loop (`Assets/02_Audio`) are synthesized from scratch by our own script (square, triangle and noise waves); no third-party samples or libraries are used.
 
 ## WebGL build (itch.io)
 
